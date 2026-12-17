@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buzón de Amistad de {{ usuario }}</title>
+    <style>
+        body { font-family: sans-serif; background: #fff0f3; text-align: center; padding: 20px; color: #590d22; }
+        .contenedor { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        input, textarea, select, button { width: 90%; padding: 10px; margin: 8px 0; border-radius: 8px; border: 1px solid #ffb3c1; }
+        button { background: #ff4d6d; color: white; font-weight: bold; border: none; cursor: pointer; }
+        .sobre { padding: 15px; margin: 10px 0; border-radius: 10px; color: white; text-align: left; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <h1>💌 Buzón de {{ usuario }}</h1>
+        <p>Deja tu carta de amistad. Se abrirán el <strong>14 de febrero</strong>.</p>
+
+        <!-- Formulario para dejar una carta -->
+        <form method="POST">
+            <input type="text" name="remitente" placeholder="Tu nombre o apodo" required>
+            <textarea name="mensaje" rows="4" placeholder="Escribe aquí tu dedicatoria..." required></textarea>
+            <select name="color">
+                <option value="#ff4d6d">Sobre Rojo Pasión</option>
+                <option value="#ff8fa3">Sobre Rosa Tierno</option>
+                <option value="#c9184a">Sobre Vino</option>
+                <option value="#800f2f">Sobre Morado Amistad</option>
+            </select>
+            <button type="submit">Guardar carta en el buzón</button>
+        </form>
+
+        <hr>
+        <h3>Cartas recibidas: {{ cartas|length }}</h3>
+
+        <!-- Lista de sobres recibidos -->
+        {% for remitente, mensaje, color in cartas %}
+            <div class="sobre" style="background-color: {{ color }};">
+                <strong>De: {{ remitente }}</strong>
+                {% if ya_es_fecha %}
+                    <p>{{ mensaje }}</p>
+                {% else %}
+                    <p>🔒 <em>Carta sellada hasta el 14 de febrero</em></p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
