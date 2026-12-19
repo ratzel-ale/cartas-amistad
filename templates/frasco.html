@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frasco de {{ nombre }} 💖</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #fff0f3 0%, #ffe5ec 100%); color: #590d22; margin: 0; padding: 20px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+        .contenedor { max-width: 480px; width: 100%; background: rgba(255, 255, 255, 0.95); padding: 25px; border-radius: 24px; box-shadow: 0 10px 30px rgba(255, 77, 109, 0.15); text-align: center; }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .btn-link { background: #fff0f3; color: #c9184a; border: 1px solid #ffb3c1; padding: 6px 12px; border-radius: 20px; font-size: 0.85em; text-decoration: none; cursor: pointer; font-weight: bold; }
+        h1 { color: #c9184a; margin: 5px 0; font-size: 1.65em; }
+        .contador-pill { display: inline-block; background: #ff4d6d; color: white; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 0.95em; margin: 8px 0 15px; box-shadow: 0 4px 10px rgba(255, 77, 109, 0.3); }
+        
+        /* Contenedor del Frasco de Cristal Corazón */
+        .frasco-wrapper { position: relative; width: 280px; height: 270px; margin: 0 auto 15px; }
+        
+        input, textarea, select, button { width: 92%; padding: 11px; margin: 7px 0; border-radius: 10px; border: 1px solid #ffb3c1; font-family: inherit; font-size: 0.95em; }
+        button { background: #ff4d6d; color: white; font-weight: bold; border: none; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #c9184a; }
+        
+        .caja-clave { background: #ffe5ec; padding: 15px; border-radius: 14px; margin: 15px 0; border: 1px dashed #ff4d6d; }
+        .sobre-abierto { padding: 15px; margin: 10px 0; border-radius: 14px; color: white; text-align: left; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .alerta-exito { background: #d8f3dc; color: #1b4332; padding: 10px; border-radius: 10px; font-size: 0.9em; margin-bottom: 10px; font-weight: bold; }
+        
+        /* Marca de agua / Firma personal */
+        .marca-creadora { margin-top: auto; padding: 20px 0 10px; font-size: 0.85em; color: #a4133c; opacity: 0.85; }
+        .marca-creadora span { background: rgba(255, 255, 255, 0.7); padding: 6px 14px; border-radius: 20px; border: 1px solid #ffb3c1; }
+    </style>
+</head>
+<body>
+    <div class="contenedor">
+        <div class="nav-top">
+            <a href="{{ url_for('inicio') }}" class="btn-link">⬅ Inicio / Crear el mío</a>
+            <button type="button" class="btn-link" onclick="copiarLink()">🔗 Copiar mi link</button>
+        </div>
+
+        <h1>Frasco de {{ nombre }}</h1>
+        <div class="contador-pill">✨ {{ cartas|length }} papelitos guardados</div>
+
+        <!-- FRASCO DE CRISTAL EN FORMA DE CORAZÓN (SVG) -->
+        <div class="frasco-wrapper">
+            <svg viewBox="0 0 300 290" width="100%" height="100%">
+                <defs>
+                    <!-- Molde interior del corazón para que los papelitos no se salgan del cristal -->
+                    <clipPath id="corazonClip">
+                        <path d="M 150 272 C 150 272 28 190 28 102 C 28 56 64 25 104 25 C 130 25 145 41 150 56 C 155 41 170 25 196 25 C 236 25 272 56 272 102 C 272 190 150 272 150 272 Z"/>
+                    </clipPath>
+                    <!-- Degradado de cristal brillante -->
+                    <linearGradient id="cristalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ffffff;stop-opacity:0.65" />
+                        <stop offset="50%" style="stop-color:#ffe5ec;stop-opacity:0.25" />
+                        <stop offset="100%" style="stop-color:#ffccd5;stop-opacity:0.55" />
+                    </linearGradient>
+                </defs>
+
+                <!-- Tapón de corcho arriba del corazón -->
+                <rect x="132" y="18" width="36" height="24" rx="5" fill="#d4a373" stroke="#bc6c25" stroke-width="2"/>
+                <rect x="128" y="36" width="44" height="8" rx="4" fill="#faedcd" stroke="#d4a373" stroke-width="1.5"/>
+
+                <!-- Fondo del cristal -->
+                <path d="M 150 272 C 150 272 28 190 28 102 C 28 56 64 25 104 25 C 130 25 145 41 150 56 C 155 41 170 25 196 25 C 236 25 272 56 272 102 C 272 190 150 272 150 272 Z"
+                      fill="url(#cristalGrad)" />
+
+                <!-- Papelitos doblados dentro del frasco (se apilan desde abajo hacia arriba) -->
+                <g clip-path="url(#corazonClip)">
+                    {% for remitente, mensaje, color in cartas %}
+                        {% set idx = loop.index0 %}
+                        {% set fila = idx // 5 %}
+                        {% set col = idx % 5 %}
+                        {% set pos_x = 68 + (col * 34) + ((fila % 2) * 12) %}
+                        {% set pos_y = 235 - (fila * 24) %}
+                        {% set rot = ((idx * 37) % 50) - 25 %}
+                        <g transform="translate({{ pos_x }}, {{ pos_y }}) rotate({{ rot }})">
+                            <!-- Papelito doblado con brillo -->
+                            <rect x="-14" y="-9" width="28" height="18" rx="4" fill="{{ color }}" stroke="#ffffff" stroke-width="1.5"/>
+                            <line x1="-10" y1="0" x2="10" y2="0" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+                        </g>
+                    {% endfor %}
+                </g>
+
+                <!-- Borde del cristal y reflejo de luz -->
+                <path d="M 150 272 C 150 272 28 190 28 102 C 28 56 64 25 104 25 C 130 25 145 41 150 56 C 155 41 170 25 196 25 C 236 25 272 56 272 102 C 272 190 150 272 150 272 Z"
+                      fill="none" stroke="#ff8fa3" stroke-width="4" />
+                <path d="M 52 95 C 52 68 72 48 95 45" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            </svg>
+        </div>
+
+        {% if carta_enviada %}
+            <div class="alerta-exito">💌 ¡Tu papelito cayó dentro del frasco!</div>
+        {% endif %}
+
+        <!-- Formulario para meter un papelito en el frasco -->
+        <form method="POST">
+            <input type="hidden" name="accion" value="enviar_carta">
+            <input type="text" name="remitente" placeholder="Tu nombre o apodo" required>
+            <textarea name="mensaje" rows="3" placeholder="Escribe tu carta de amistad para el 14 de febrero..." required></textarea>
+            <select name="color">
+                <option value="#ff4d6d">Papelito Rojo Pasión ❤️</option>
+                <option value="#ff8fa3">Papelito Rosa Pastel 🌸</option>
+                <option value="#c9184a">Papelito Vino Tinto 🍷</option>
+                <option value="#9d4edd">Papelito Lila Amistad 💜</option>
+                <option value="#ff9e00">Papelito Dorado Alegría ⭐</option>
+            </select>
+            <button type="submit">Meter papelito en el frasco 🫙</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid #ffccd5; margin: 20px 0;">
+
+        <!-- Zona de apertura el 14 de febrero -->
+        {% if ya_es_fecha and not desbloqueado %}
+            <div class="caja-clave">
+                <p style="margin-top:0;">🔑 <strong>¡Ya es 14 de febrero!</strong> Si eres <strong>{{ nombre }}</strong>, escribe tu contraseña para leer tus papelitos:</p>
+                <form method="POST">
+                    <input type="hidden" name="accion" value="desbloquear">
+                    <input type="password" name="clave" placeholder="Tu contraseña secreta..." required>
+                    <button type="submit">Abrir mi frasco y leer cartas</button>
+                </form>
+                {% if error_clave %}
+                    <p style="color:#c9184a; font-weight:bold; font-size:0.9em;">❌ Contraseña incorrecta.</p>
+                {% endif %}
+            </div>
+        {% elif desbloqueado %}
+            <h3 style="color:#c9184a;">📖 Tus cartas abiertas:</h3>
+            {% for remitente, mensaje, color in cartas %}
+                <div class="sobre-abierto" style="background-color: {{ color }};">
+                    <strong>De: {{ remitente }}</strong>
+                    <p style="margin: 6px 0 0;">{{ mensaje }}</p>
+                </div>
+            {% endfor %}
+            <form method="POST" style="margin-top:15px;">
+                <input type="hidden" name="accion" value="bloquear">
+                <button type="submit" style="background:#800f2f; width:auto; padding:8px 16px; font-size:0.85em;">🔒 Volver a sellar mi frasco</button>
+            </form>
+        {% else %}
+            <p style="font-size:0.9em; color:#800f2f;">🔒 Los <strong>{{ cartas|length }}</strong> papelitos están sellados hasta el <strong>14 de febrero</strong>.</p>
+        {% endif %}
+    </div>
+
+    <!-- Tu sello personal como creadora -->
+    <footer class="marca-creadora">
+        <span>✨ Creado con 💖 por <strong>ratzel;suguru</strong></span>
+    </footer>
+
+    <script>
+        function copiarLink() {
+            navigator.clipboard.writeText(window.location.href);
+            alert("¡Link copiado! Ya puedes pegarlo en tu estado de WhatsApp o Instagram 💌");
+        }
+    </script>
+</body>
+</html>
